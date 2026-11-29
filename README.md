@@ -60,8 +60,8 @@ process.exitCode = await runCli(spec, process.argv.slice(2), processContext())
 
 - **零领域依赖**：不 import 任何领域包，也不认识具体业务对象。
 - **不引第三方解析 / 着色库**：解析用零依赖实现，着色用自研 ANSI；颜色由 `CliContext.color` 决定，不在输出时二次探测终端。Node 内置 `util.parseArgs` 表达不了自由 `--key value` 与命令级 flag schema，暂不切换。
-- **不内置命令、不发 bin**：具体命令由调用方包注册，各自发布自己的 bin；本包不做命令发现与聚合。
-- **不做 IO 策略**：读盘写盘、配置路径由命令自己决定；本包只提供 `cwd` 与 `out/err`。
+- **命令归调用方**：具体命令由调用方包注册并各自发布 bin；本包只提供注册与分发的通用设施。
+- **IO 归命令**：读盘写盘与配置路径由命令决定；本包只提供 `cwd` 与 `out/err`。
 
 ## 目录
 

@@ -9,6 +9,7 @@
 2. [`rules/README.md`](./rules/README.md) — 本包开发规范。
 3. [`llms.txt`](./llms.txt) — AI 索引；能力表见 [`SKILLS.md`](./SKILLS.md)。
 4. [`src/run.ts`](./src/run.ts) — 命令注册与退出码。
+5. [`rules/04-release.md`](./rules/04-release.md) — 发布前内容边界、版本、产物与检查清单。
 
 ## 可写 / 只读
 
@@ -24,12 +25,15 @@
 ## 红线
 
 - **零领域依赖**：不 import 任何领域包；不内置具体命令。
-- **不发 bin、不做命令发现**：每个产品包自带入口；本包不聚合、不扫描其他包的 bin。
-- **不做 IO 策略**：读盘写盘与配置路径由命令自己决定。
+- **命令归调用方**：每个产品包自带入口；本包只提供注册与分发的通用设施。
+- **IO 归命令**：读盘写盘与配置路径由命令决定。
 - **不引第三方解析 / 着色库**：`parseArgs` 与 ANSI 着色都保持零依赖；颜色由 `CliContext.color` 控制。
 - **runCli 异步**：命令返回 `number | Promise<number>`；入口必须 `await` 后再赋给 `process.exitCode`。
 - **开发方式**：测试先行；阶段完成先 review 代码与文档；文档简洁、机制优先。
 - **API 变化同步**：`runCli` / `ParsedArgs` / `FlagSpec` / `CliContext` 变化，或新增公共出口时，同步 README、`SKILLS.md` 与测试。
+- **内容边界**：先按本包定位与受众审内容；发布物不含内部路径 / 内部包名 / 路线图 / 未发布内容 / 其它产品名。
+- **只写做什么**：README / DESIGN / features / usage 只写负责范围与归属，不写「不做」清单；没写即不做。
+- **代码优先自描述**：注释只补充非显然原因、约束与平台差异，不写流程、日期、内部路径或变更日志。
 
 ## 验证
 
