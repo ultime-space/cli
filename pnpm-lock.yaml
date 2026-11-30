@@ -176,8 +176,8 @@ importers:
         specifier: ^22.20.5
         version: 22.20.5
       '@ultime/checks':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.6.3
+        version: 0.6.3
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -878,10 +878,14 @@ packages:
   '@types/node@22.20.5':
     resolution: {integrity: sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA==}
 
-  '@ultime/checks@0.3.0':
-    resolution: {integrity: sha512-0arXp70xHWA6iba9YaCctOku7hN8bMhNOH2EMHOS+z6rYdGb2tctGM9DUdAqJNH1JT49RFrXXKki7/l68SuVyA==}
+  '@ultime/checks@0.6.3':
+    resolution: {integrity: sha512-rFBayKG1+OM3rQW04e6XLapMqKTQmOgJLvH/NvBp5efImgF8clJY0yY1fBXTmJOz9aLCD+4o5U65rgIZk621Yw==}
     engines: {node: '>=22.18'}
     hasBin: true
+
+  '@ultime/cli@0.5.2':
+    resolution: {integrity: sha512-jLRhrpVJ0OxDPynmkdM5EOh9rAUzoRYF81/A12WWh5IebguNog5vDOfOF+3s+4EdTHGtNl8CgkOJfCbQPGvavg==}
+    engines: {node: '>=22.18'}
 
   '@vitest/browser-preview@5.1.1':
     resolution: {integrity: sha512-HKTjVL3gVfc/GNcs2z1urdFN5bONsEUb9k+2E1rBL+774SqsPMrtCQ32CVpCbWB+I8ZTokjIFEFAzm+AjCd6RA==}
@@ -1987,7 +1991,11 @@ snapshots:
     dependencies:
       undici-types: 6.21.0
 
-  '@ultime/checks@0.3.0': {}
+  '@ultime/checks@0.6.3':
+    dependencies:
+      '@ultime/cli': 0.5.2
+
+  '@ultime/cli@0.5.2': {}
 
   '@vitest/browser-preview@5.1.1(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@22.20.5)(esbuild@0.28.2)(publint@0.3.25)(tsx@4.23.15)(typescript@5.9.3)(unplugin-unused@0.6.0))(vitest@5.1.1)':
     dependencies:
