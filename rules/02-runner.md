@@ -1,7 +1,7 @@
 # 02 · 参数、命令与退出码
 
 > 定位：`runCli` 的稳定协议。
-> 适用版本：0.5.x
+> 适用版本：0.6.x
 > 关系：架构见 [`01-architecture`](./01-architecture.md)。
 
 ---
@@ -52,10 +52,28 @@ runCli({
 ```
 
 - `run` 可返回 `number` 或 `Promise<number>`；`runCli` 返回 `Promise<number>`。
-- `help` 可以是字符串，也可以是 `(args) => string`，用于按 positional 生成二级帮助。
+- `help` 可以是字符串，也可以是 `(args, spec) => string`，用于按 positional 生成二级帮助。
 - `mapError` 把领域错误转成 `CliError`；不返回时保持原异常。
 
-`help` 缺省时生成 `<name> <command> [options]`。
+## 帮助与文档
+
+帮助由 `formatHelp` 统一排版；元数据全部可选，未写时输出与 0.5.x 一致。
+
+| 字段 | 作用 |
+|---|---|
+| `CliSpec.description` | 全局帮助里的说明段落 |
+| `CommandSpec.summary` | 全局命令清单的摘要；有摘要时列清单 |
+| `CommandSpec.description` | 单命令帮助里的说明段落 |
+| `CliSpec.flagHelp` | 顶层选项区；不需要集中校验的通用选项写这里，只做展示 |
+| `CommandSpec.flagHelp` | 参数说明；`valueName` 决定 `<path>` 占位，`default` / `values` 只展示 |
+| `CommandSpec.examples` | 示例行 |
+| `CommandSpec.docs` | 文档主题 id，帮助里追加 `文档：<name> docs <id>` |
+| `CliSpec.docs` | 命令共享的文档主题，由 `createDocsCommand` 渲染 |
+
+- `help` 缺省且未声明 flags 时生成 `<name> <command> [options]`；声明了 flags 时按声明生成 `[--flag]`。
+- 参数区只在提供 `flagHelp` 时输出；没有说明的命令保持单行帮助。
+- `createDocsCommand` 不读盘：正文由调用方提供，未知主题报 `USAGE`，`--json` 输出 `{ topics }` 或 `{ topic }`。
+- 只有注册了 `docs` 命令，帮助才追加文档入口。
 
 ## 错误模型
 

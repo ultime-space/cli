@@ -8,6 +8,7 @@ export {
   type ParsedArgs,
 } from './args.ts'
 export { processContext, type CliContext } from './context.ts'
+export { createDocsCommand, findTopic, formatDoc, formatDocs } from './docs.ts'
 export {
   CliError,
   EXIT_FAIL,
@@ -18,5 +19,7 @@ export {
   type CliErrorOptions,
   type CliErrorShape,
 } from './error.ts'
-export { reportError, runCli, type CliSpec, type CommandSpec } from './run.ts'
+export { formatHelp } from './help.ts'
+export { reportError, runCli } from './run.ts'
+export type { CliFlagHelp, CliSpec, CommandSpec, DocTopic, DocsSpec } from './spec.ts'
 export { style, supportsColor, type StyleFormat } from './style.ts'

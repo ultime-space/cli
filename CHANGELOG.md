@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 - 2026-12-04
+
+### Added
+
+- `formatHelp(spec, command?, args?)`：统一的帮助排版，输出全局命令清单、单命令用法、参数、示例与文档入口。
+- `CommandSpec` 可选元数据：`summary` / `description` / `examples` / `docs` 与 `flagHelp`（`description` / `valueName` / `default` / `values`）；`CliSpec.description` 与顶层 `CliSpec.flagHelp` 供全局帮助使用。
+- 文档主题：`DocTopic` / `DocsSpec` 类型，`createDocsCommand` / `formatDocs` / `formatDoc` / `findTopic`；`docs` 命令列目录、看正文，`--json` 输出 `{ topics }` 或 `{ topic }`。
+- `help` 函数新增第二个参数 `CliSpec`，用于拼出带命令名的用法。
+
+### Changed
+
+- `runCli` 的帮助分支改走 `formatHelp`；未写元数据时输出与 0.5.3 逐字节一致。参数区只在提供 `flagHelp` 时出现；未写 `help` 且声明了 `flags` 的命令，生成的用法改为带 flag，例如 `demo build [--check] [--config <path>]`。
+
 ## 0.5.3 - 2026-11-30
 
 ### Changed

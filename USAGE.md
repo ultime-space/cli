@@ -1,7 +1,7 @@
 # 使用说明
 
-> 定位：`@ultime/cli` 的完整用法：参数声明、默认命令、错误与退出码。
-> 适用版本：0.5.x
+> 定位：`@ultime/cli` 的完整用法：参数声明、默认命令、帮助与文档、错误与退出码。
+> 适用版本：0.6.x
 > 关系：定位与最小示例见 [README](./README.md)；AI 入口见 [`SKILLS.md`](./SKILLS.md)。
 
 ## 声明参数
@@ -39,6 +39,55 @@ const spec = {
 ```
 
 无命令时执行默认命令；设置默认命令后，未注册的首个 token 也作为它的 positional（显式注册的命令优先），不再报未知命令。有默认命令时 `--` 之后全部作为 positional。`--help` / `--version` 仍走全局短路，不会误执行默认命令。
+
+## 帮助元数据
+
+`help` 字符串 / 函数仍然有效；需要统一排版时补可选元数据：
+
+| 字段 | 位置 | 作用 |
+|---|---|---|
+| `summary` | `CommandSpec` | 全局帮助里的命令摘要 |
+| `description` | `CliSpec` / `CommandSpec` | usage 后的一段说明 |
+| `flagHelp` | `CliSpec` / `CommandSpec` | 按 flag 名给 `description` / `valueName` / `default` / `values`；写在 `CliSpec` 上时渲染成全局「选项」区 |
+| `examples` | `CommandSpec` | 示例行，逐条列在参数后 |
+| `docs` | `CommandSpec` | 关联文档主题 id，渲染成 `文档：<name> docs <id>` |
+| `name` / `version` / `usage` | `CliSpec` | 帮助标题与全局用法 |
+
+`formatHelp(spec, command?)` 是同一套排版的纯函数；`runCli` 的 `--help` 直接调用它。
+
+- 未写任何元数据时，输出与 0.5.x 逐字节一致：全局只有 `usage`，单命令只有 `help` 或生成的 `<name> <command> [options]`。
+- 参数区只在提供了 `flagHelp` 时出现；没有说明的命令不列参数。
+- 生成用法会带上声明的 flag：`[--check]`、`[--config <path>]`；`flags: {}` 与未声明仍输出 `[options]`。
+- 参数列宽按最长标签对齐；`default` / `values` 只做展示，不参与校验。
+- `help` 函数收到 `(args, spec)`，可按 positional 生成二级帮助。
+
+## 文档主题
+
+文档内容由调用方提供，本包只负责查找与排版；不读盘、不解析 Markdown：
+
+```ts
+import { createDocsCommand, formatDocs, formatDoc } from '@ultime/cli'
+
+const docs = {
+  topics: [
+    { id: 'config', title: '配置', summary: '配置文件与优先级', body: '第一段\n\n第二段' },
+  ],
+}
+
+const spec = {
+  name: 'my-cli',
+  version: '0.1.0',
+  usage: 'my-cli <command>',
+  docs,
+  commands: { docs: createDocsCommand(docs) },
+}
+```
+
+- `docs` 无参数列出 `id` 与摘要；带 id 输出标题与正文，正文按行输出。
+- 未知 id 抛 `CliError`（`USAGE`），提示可用主题。
+- `--json` 输出 `{ topics }` 或 `{ topic }`，供脚本与 AI 消费。
+- 只有注册了 `docs` 命令时，帮助才会追加文档入口。
+- `formatDocs` / `formatDoc` / `findTopic` 可单独复用；`formatDocs` 的 `intro` 可替换首行文案。
 
 ## 错误与退出码
 

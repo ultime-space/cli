@@ -39,11 +39,43 @@ process.exitCode = await runCli(spec, process.argv.slice(2), processContext())
 
 命令可以返回 `number`，也可以返回 `Promise<number>`；`runCli` 会等待结果。
 
+## 帮助与文档
+
+命令可以只给 `help` 字符串；也可以给 `summary` / `description` / `flagHelp` / `examples` / `docs`，由 `formatHelp` 统一排版，所有产品共用同一套列宽与顺序：
+
+```ts
+import { createDocsCommand, formatHelp } from '@ultime/cli'
+
+const docs = { topics: [{ id: 'config', title: '配置', body: '配置文件与优先级。' }] }
+
+const spec = {
+  name: 'my-cli',
+  version: '0.1.0',
+  usage: 'my-cli <command>',
+  docs,
+  commands: {
+    docs: createDocsCommand(docs),
+    build: {
+      summary: '生成产物',
+      flags: { check: 'boolean', config: 'string' },
+      flagHelp: { config: { description: '配置文件', valueName: 'path', default: './config.json' } },
+      docs: 'config',
+      run: () => 0,
+    },
+  },
+}
+
+formatHelp(spec) // 命令清单 + 摘要 + 文档入口
+formatHelp(spec, 'build') // 用法 + 参数 + 文档入口
+```
+
+文档内容由调用方提供，`createDocsCommand` 只负责查找与排版；正文按纯文本逐行输出，`--json` 时输出 `{ topics }` 或 `{ topic }`。
+
 ## 出口
 
 | 入口 | 提供 |
 |---|---|
-| `@ultime/cli` | `parseArgs` / `flagBool` / `flagValue` / `runCli` / `reportError` / `processContext` / `CliError` / `toErrorShape` / `exitCodeOf` / `style` / `supportsColor` / `EXIT_OK` / `EXIT_FAIL` / `EXIT_USAGE` / `CliContext` / `CliSpec` / `CommandSpec` / `FlagType` / `FlagSpec` / `ParseOptions` / `ParsedArgs` / `CliErrorOptions` / `CliErrorShape` / `StyleFormat` |
+| `@ultime/cli` | `parseArgs` / `flagBool` / `flagValue` / `runCli` / `reportError` / `processContext` / `formatHelp` / `formatDocs` / `formatDoc` / `findTopic` / `createDocsCommand` / `CliError` / `toErrorShape` / `exitCodeOf` / `style` / `supportsColor` / `EXIT_OK` / `EXIT_FAIL` / `EXIT_USAGE` / `CliContext` / `CliSpec` / `CommandSpec` / `CliFlagHelp` / `DocTopic` / `DocsSpec` / `FlagType` / `FlagSpec` / `ParseOptions` / `ParsedArgs` / `CliErrorOptions` / `CliErrorShape` / `StyleFormat` |
 
 `parseArgs` 只认 `command`、`--flag`、`--key value` / `--key=value`；`-h/--help`、`-v/--version` 与 `--json` 是保留 flag。`--` 之后全部按 positional 处理，`--key ""` 保留空字符串。
 
@@ -69,19 +101,23 @@ process.exitCode = await runCli(spec, process.argv.slice(2), processContext())
 src/
   args.ts      参数解析（纯函数）、flag schema 与读取
   context.ts   命令上下文（cwd / out / err / color）与进程实现
+  docs.ts      文档主题渲染与 docs 命令
   error.ts     机器可读错误、退出码与统一转换
+  help.ts      帮助排版（命令清单、用法、参数、示例、文档入口）
   run.ts       命令注册、flags 校验、help、未知命令与退出码
+  spec.ts      命令与文档的公开形状
   style.ts     颜色包装（自研 ANSI，三个语义色）
   index.ts     公共出口
-tests/         参数、运行时、声明校验与包内容边界
+tests/         参数、运行时、帮助与文档、声明校验与包内容边界
 ```
 
 ## 版本与兼容
 
+- 0.6.0：新增 `formatHelp` 与结构化 help 元数据（`summary` / `description` / `flagHelp` / `examples` / `docs`）；新增文档主题 `DocTopic` / `DocsSpec` 与 `createDocsCommand` / `formatDocs` / `formatDoc` / `findTopic`。不写元数据时帮助输出与 0.5.x 逐字节一致；`help` 函数可拿到第二个参数 `CliSpec`。
 - 0.5.3：发布前检查与对外内容边界同步到包内规范；API 与退出码不变。
 - 0.5.2：包内脚本改用 `vp run` 入口，去掉对 pnpm 二进制的硬依赖；API 与退出码不变。
 - 0.5.1：README 改为入口卡，参数与错误细节下沉到 [USAGE.md](./USAGE.md)；API 与退出码不变。
-- 当前 `0.5.x`；0.x 阶段 API 仍可能调整。
+- 当前 `0.6.x`；0.x 阶段 API 仍可能调整。
 - 0.5 新增：文本错误显示 `[CODE]`，新增 `CliContext.color` 与 `style` / `supportsColor` 导出；`--json` 结构不变。
 - 退出码语义：0 成功 / 1 命令执行失败 / 2 用法或配置错误；这是 0.2 起的新约定，升级时按本节目迁移。
 - 0.4 新增 `CliSpec.defaultCommand`：无命令时执行默认命令；未注册的首个 token 转为它的 positional，显式命令优先；有默认命令时 `--` 之后全部按 positional 处理。

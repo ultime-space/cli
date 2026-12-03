@@ -1,7 +1,7 @@
 # AGENTS.md — @ultime/cli
 
 > 给在本仓库工作的 AI 与协作者：入口、可写 / 只读、红线与验收。
-> 适用版本：0.5.x
+> 适用版本：0.6.x
 
 ## 先读
 
@@ -15,8 +15,8 @@
 
 | 路径 | 条件 |
 |---|---|
-| `src/args.ts` / `src/context.ts` / `src/run.ts` / `src/style.ts` | 通用设施；保持零依赖 |
-| `src/index.ts` | 公共出口；新增 API 同步 README / `SKILLS.md` |
+| `src/args.ts` / `src/context.ts` / `src/run.ts` / `src/help.ts` / `src/docs.ts` / `src/style.ts` | 通用设施；保持零依赖 |
+| `src/spec.ts` / `src/index.ts` | 公开形状与出口；新增 API 同步 README / `SKILLS.md` / `USAGE.md` |
 | `tests/**` | 与 API 改动同批 |
 | `rules/` / `llms.txt` / `SKILLS.md` | 随版本同批更新 |
 
