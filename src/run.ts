@@ -8,27 +8,9 @@
 import { parseArgs, type FlagSpec, type ParsedArgs } from './args.ts'
 import { processContext, type CliContext } from './context.ts'
 import { CliError, EXIT_OK, EXIT_USAGE, exitCodeOf, toErrorShape } from './error.ts'
+import { formatHelp } from './help.ts'
+import type { CliSpec, CommandSpec } from './spec.ts'
 import { style } from './style.ts'
-
-export interface CommandSpec {
-  /** 单条命令的 help；可以是函数，按 positional 生成二级帮助 */
-  help?: string | ((args: ParsedArgs) => string)
-  /** 命令级 flag 声明；声明后未知参数会被拒绝 */
-  flags?: FlagSpec
-  run: (args: ParsedArgs, ctx: CliContext) => number | Promise<number>
-}
-
-export interface CliSpec {
-  /** 用于错误与帮助文案，例如 `my-cli` */
-  name: string
-  version: string
-  usage: string
-  /** 无命令时执行的默认命令；只影响分发，不改变 help / version。 */
-  defaultCommand?: string
-  commands: Record<string, CommandSpec>
-  /** 把领域错误转成 CliError；返回 undefined 表示保持原样 */
-  mapError?: (error: unknown) => CliError | undefined
-}
 
 /** 未知命令的候选阈值：太小漏提示，太大乱提示。 */
 const SUGGEST_DISTANCE = 2
@@ -146,13 +128,7 @@ export async function runCli(spec: CliSpec, argv: string[], ctx: CliContext = pr
     return EXIT_OK
   }
   if (args.flags.help) {
-    const command = args.command ? commandOf(spec.commands, args.command) : undefined
-    if (!command) {
-      ctx.out(spec.usage)
-      return EXIT_OK
-    }
-    const help = command.help
-    ctx.out(typeof help === 'function' ? help(args) : (help ?? `${spec.name} ${args.command} [options]`))
+    ctx.out(formatHelp(spec, args.command || undefined, args))
     return EXIT_OK
   }
   if (args.command && spec.defaultCommand && !commandOf(spec.commands, args.command)) {
