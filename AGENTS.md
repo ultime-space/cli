@@ -29,11 +29,17 @@
 - **IO 归命令**：读盘写盘与配置路径由命令决定。
 - **不引第三方解析 / 着色库**：`parseArgs` 与 ANSI 着色都保持零依赖；颜色由 `CliContext.color` 控制。
 - **runCli 异步**：命令返回 `number | Promise<number>`；入口必须 `await` 后再赋给 `process.exitCode`。
-- **开发方式**：测试先行；阶段完成先 review 代码与文档；文档简洁、机制优先。
+- **开发方式**：测试先行；文档简洁、机制优先；review 节点与判定见「流程」。
 - **API 变化同步**：`runCli` / `ParsedArgs` / `FlagSpec` / `CliContext` 变化，或新增公共出口时，同步 README、`SKILLS.md` 与测试。
 - **内容边界**：先按本包定位与受众审内容；发布物不含内部路径 / 内部包名 / 路线图 / 未发布内容 / 其它产品名。
 - **只写做什么**：README / DESIGN / features / usage 只写负责范围与归属，不写「不做」清单；没写即不做。
 - **代码优先自描述**：注释只补充非显然原因、约束与平台差异，不写流程、日期、内部路径或变更日志。
+
+## 流程
+
+- 分支与合并：一个主题一个分支；合并前 rebase 到 `main`，合并后删除分支。
+- review：计划定案、提交前、发布后各一次；交给独立 reviewer（可由子 agent 担任），作者逐条判断真问题与误报，不盲从；结论写入 PR 或 `CHANGELOG`。
+- 版本与发布：包版本、tag 与 `CHANGELOG` 一致，tag 指向 `main`，由 CI 发布；发布前检查见 [`rules/04-release.md`](./rules/04-release.md)。
 
 ## 验证
 
